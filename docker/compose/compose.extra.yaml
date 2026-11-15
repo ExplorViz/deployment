@@ -177,11 +177,28 @@ services:
     ports:
       - ${TRACE_GENERATOR_PORT}:8079
     extra_hosts:
-      - "localhost:host-gateway"
+      - "host.docker.internal:host-gateway"
 
   #endregion generator
 
   #region monitoring
+
+  autoinstrumenter:
+    image: otel/ebpf-instrument:v1.0.0
+    profiles: ["metavisualization"]
+    pid: "host"
+    privileged: true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - /sys/kernel/tracing:/sys/kernel/tracing
+      - /sys/fs/cgroup:/sys/fs/cgroup
+    environment:
+      OTEL_EBPF_TRACE_PRINTER: text
+      OTEL_EBPF_OPEN_PORT: ${EBPF_DISCOVERY_PORT:-8554}
+      OTEL_EBPF_BPF_CONTEXT_PROPAGATION: headers
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT_GRPC}
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
 
   prometheus:
     hostname: ${PROMETHEUS_HOSTNAME}
@@ -293,9 +310,9 @@ services:
     networks:
       - default
 
-#endregion auth
+  #endregion auth
 
-#region VSCode
+  #region VSCode
 
   vs-code-backend:
     image: explorviz/vs-code-backend:${VSCODE_IMAGE_TAG}
@@ -316,34 +333,22 @@ services:
 volumes:
   # Data of the former Confluent image (Kafka 3.3) cannot be reused.
   kafka-4-data:
-    name: explorviz-kafka-4-data
   kafka-secrets:
-    name: explorviz-kafka-secrets
   init-kafka-data:
-    name: explorviz-init-kafka-data
   init-kafka-secrets:
-    name: explorviz-init-kafka-secrets
   user-mongo-data:
-    name: explorviz-mongo-user-data
   user-mongo-configdb:
-    name: explorviz-mongo-user-config
   neo4j:
-    name: neo4j
   neo4j-plugins:
     # Keep this version aligned with the image to avoid reusing incompatible JARs.
     name: explorviz-neo4j-plugins-2026.10.1
   clickhouse-data:
-    name: explorviz-clickhouse-data
   clickhouse-logs:
-    name: explorviz-clickhouse-logs
   prometheus-data:
-    name: explorviz-prometheus-data
   grafana-data:
-    name: explorviz-grafana-data
   postgres-keycloak-data:
-    name: explorviz-postgres-keycloak-data
 
 networks:
   default:
-    name: explorviz
+
 #endregion Volumes + Network
