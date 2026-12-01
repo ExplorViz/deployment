@@ -118,7 +118,7 @@ services:
     environment:
       # Browser traffic reaches this service through the same-origin frontend.
       - QUARKUS_HTTP_CORS_ENABLED=false
-      - QUARKUS_OIDC_ENABLED=${KEYCLOAK_AUTH_ENABLED}
+      - QUARKUS_OIDC_ENABLED=${KEYCLOAK_AUTH_ENABLED:-false}
       - INIT_TOKEN_ENABLED=true
       - INIT_TOKEN_VALUE=mytokenvalue
       - INIT_TOKEN_SECRET=mytokensecret
@@ -128,6 +128,8 @@ services:
       - QUARKUS_OIDC_TOKEN_ISSUER=${PUBLIC_URL}/realms/${KEYCLOAK_REALM}
       - QUARKUS_OIDC_JWKS_PATH=/protocol/openid-connect/certs
       - QUARKUS_OIDC_CLIENT_ID=${USER_SERVICE_KC_CLIENT}
+      - OTEL_SDK_DISABLED=${OTEL_SDK_DISABLED:-true}
+      - OTEL_ENDPOINT=http://${COLLECTOR_HOSTNAME}:${OTEL_COLLECTOR_PORT}
 
   landscape-service:
     hostname: ${LANDSCAPE_HOSTNAME}
@@ -149,6 +151,8 @@ services:
       - ${LANDSCAPE_GRPC_PORT}:9000
     environment:
       - QUARKUS_HTTP_CORS_ENABLED=false
+      - OTEL_SDK_DISABLED=${OTEL_SDK_DISABLED:-true}
+      - OTEL_ENDPOINT=http://${COLLECTOR_HOSTNAME}:${OTEL_COLLECTOR_PORT}
 
   code-analyzer:
     hostname: ${CODE_ANALYZER_HOSTNAME}
@@ -167,6 +171,8 @@ services:
     environment:
       - EXPLORVIZ_LOG_LVL=DEBUG
       - QUARKUS_HTTP_CORS_ENABLED=false
+      - OTEL_SDK_DISABLED=${OTEL_SDK_DISABLED:-true}
+      - OTEL_ENDPOINT=http://${COLLECTOR_HOSTNAME}:${OTEL_COLLECTOR_PORT}
 
   chatbot-service:
     hostname: ${COPILOT_HOSTNAME}
