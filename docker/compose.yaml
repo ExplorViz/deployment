@@ -40,9 +40,10 @@ services:
       - ${OTEL_COLLECTOR_HTTP_PORT}:4318 # OTLP/HTTP, used by browsers
       - ${OTEL_COLLECTOR_ZPAGES_PORT}:55679 # zPages
 
-  trace-service:
-    image: explorviz/trace-service:${TRACE_SERVICE_IMAGE_TAG}
-    hostname: ${TRACE_HOSTNAME}
+  # Serves traces, metrics and logs from ClickHouse
+  telemetry-service:
+    image: explorviz/telemetry-service:${TELEMETRY_SERVICE_IMAGE_TAG}
+    hostname: ${TELEMETRY_HOSTNAME}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     profiles: ["otel"]
@@ -54,48 +55,10 @@ services:
       clickhouse:
         condition: service_healthy
     ports:
-      - ${TRACE_PORT}:${TRACE_PORT_INTERNAL}
+      - ${TELEMETRY_PORT}:${TELEMETRY_PORT_INTERNAL}
     environment:
       - EXPLORVIZ_DB_ADDR=${CLICKHOUSE_HOSTNAME}:${CLICKHOUSE_NATIVE_PORT_INTERNAL}
-      - EXPLORVIZ_PORT=${TRACE_PORT_INTERNAL}
-
-  metrics-service:
-    image: explorviz/metrics-service:${METRICS_SERVICE_IMAGE_TAG}
-    hostname: ${METRICS_HOSTNAME}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    profiles: ["otel"]
-    env_file:
-      - path: ./.env
-      - path: ./.env-custom
-        required: false
-    depends_on:
-      clickhouse:
-        condition: service_healthy
-    ports:
-      - ${METRICS_PORT}:${METRICS_PORT_INTERNAL}
-    environment:
-      - EXPLORVIZ_DB_ADDR=${CLICKHOUSE_HOSTNAME}:${CLICKHOUSE_NATIVE_PORT_INTERNAL}
-      - EXPLORVIZ_PORT=${METRICS_PORT_INTERNAL}
-
-  log-service:
-    image: explorviz/log-service:${LOG_SERVICE_IMAGE_TAG}
-    hostname: ${LOG_HOSTNAME}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    profiles: ["otel"]
-    env_file:
-      - path: ./.env
-      - path: ./.env-custom
-        required: false
-    depends_on:
-      clickhouse:
-        condition: service_healthy
-    ports:
-      - ${LOG_PORT}:${LOG_PORT_INTERNAL}
-    environment:
-      - EXPLORVIZ_DB_ADDR=${CLICKHOUSE_HOSTNAME}:${CLICKHOUSE_NATIVE_PORT_INTERNAL}
-      - EXPLORVIZ_PORT=${LOG_PORT_INTERNAL}
+      - EXPLORVIZ_PORT=${TELEMETRY_PORT_INTERNAL}
 
   user-service:
     hostname: ${USER_HOSTNAME}

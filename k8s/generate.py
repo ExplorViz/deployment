@@ -99,9 +99,7 @@ def prepare_conversion(model):
         "COPILOT_SERV_URL": "chatbot-service",
         "KEYCLOAK_URL": "keycloak",
         "LANDSCAPE_SERV_URL": "landscape-service",
-        "LOG_SERV_URL": "log-service",
-        "METRICS_SERV_URL": "metrics-service",
-        "TRACE_SERV_URL": "trace-service",
+        "TELEMETRY_SERV_URL": "telemetry-service",
         "USER_SERV_URL": "user-service",
         "VSCODE_SERV_URL": "vs-code-backend",
     }.items():
