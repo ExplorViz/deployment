@@ -97,3 +97,7 @@ flowchart TB
 
 - **Not shown:** the monitoring stack (Prometheus, Grafana, Kafka Lag Exporter), the VS Code components, and Keycloak and its database.  
 Regarding data flow, we do not show progress updates of the Code Analyzer, the flow of self-instrumentation data of the ExplorViz services and that tokens are sent to the OTel Collector for verification (off by default).
+
+## Rendering
+
+The layout depends on the Mermaid version. To get the same result on every system, run `./render.sh`, which renders the diagram with a pinned version of the Mermaid CLI to `data-flow.svg` and `data-flow.pdf`.
