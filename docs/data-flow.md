@@ -55,20 +55,11 @@ flowchart TB
     end
   end
 
-  %% Edge label and bend point drawn as nodes, see the note on the IDE edges below
-  vis["visual state<br/>updates"]:::edgelabel
-  bend@{ shape: f-circ, label: " " }
-  style bend fill:none,stroke:none
 
   %% IDE
-  %% The Frontend and the ExplorViz Extension exchange visual state updates in both directions.
-  %% A direct edge would force one of them below the other, so the connection runs over a bend point,
-  %% and the leg to the extension passes through a node that serves as the edge label.
   ext -->|"debug telemetry"| collector
   user -->|"tokens"| ext
-  bend --- vis
-  vis --> ext
-  bend ---> browser
+  browser <-->|"state<br/>synchronization"| ext
 
   %% Telemetry ingestion
   apps -->|"traces, metrics, logs"| collector
@@ -101,18 +92,8 @@ flowchart TB
   %% Invisible links: they keep the AI Chat Service in the top row and the Sources on the left, which avoids edge crossings
   clickhouse ~~~ chatbot
   neo4j ~~~ analyzer
-  %% Invisible links: they keep the IDE at the height of the Frontend
-  frontend ~~~~ ext
-  frontend ~~~ vis
-  telemetry ~~~~ bend
 
   style vscode fill:#ffffff,stroke:#28253D,stroke-width:2px,rx:20,ry:20
-  %% Hides the first 71px of the two edges that start at the invisible bend point (edges 2 and 4, counted from 0
-  %% in declaration order). Without this, a loose line end sticks out above the corner of the connection.
-  %% The upper-case property name is intended: Mermaid overwrites a lower-case stroke-dasharray on edges without arrowheads.
-  linkStyle 2 STROKE-DASHARRAY:0 71 100000
-  linkStyle 4 stroke-dasharray:0 71 100000
-  classDef edgelabel fill:#cccccc,stroke:none
   classDef boxtitle fill:none,stroke:none,font-weight:bold
 ```
 

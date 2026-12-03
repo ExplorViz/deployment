@@ -1,0 +1,187 @@
+{
+  "title": "ExplorViz Technology Stack",
+  "kinds": {
+    "java": {
+      "label": "Java / Kotlin",
+      "fill": "#FDE9D9",
+      "stroke": "#C8641E"
+    },
+    "go": {
+      "label": "Go",
+      "fill": "#D9F1F5",
+      "stroke": "#1A8195"
+    },
+    "ts": {
+      "label": "TypeScript",
+      "fill": "#DDE8FA",
+      "stroke": "#2F62B8"
+    },
+    "third": {
+      "label": "Third-party software",
+      "fill": "#ECECEC",
+      "stroke": "#666666"
+    }
+  },
+  "layers": [
+    {
+      "name": "Clients and Data Sources",
+      "cards": [
+        {
+          "name": "Frontend",
+          "sub": "runs in the browser",
+          "kind": "ts",
+          "lines": [
+            "TypeScript · React · Vite",
+            "Three.js · React Three Fiber · WebXR",
+            "Zustand · Bootstrap"
+          ]
+        },
+        {
+          "name": "ExplorViz Extension",
+          "sub": "runs in Visual Studio Code",
+          "kind": "ts",
+          "lines": [
+            "TypeScript · VS Code Extension API",
+            "Socket.IO · Webpack"
+          ]
+        },
+        {
+          "name": "Trace Generator",
+          "kind": "ts",
+          "lines": [
+            "TypeScript · Node.js · Express",
+            "React · Vite · Tailwind CSS",
+            "OpenTelemetry SDK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gateways",
+      "cards": [
+        {
+          "name": "Reverse Proxy",
+          "kind": "third",
+          "lines": [
+            "nginx"
+          ]
+        },
+        {
+          "name": "OpenTelemetry Collector",
+          "kind": "go",
+          "lines": [
+            "Go · custom OpenTelemetry Collector build",
+            "Own exporter, parsing processor, token validator · franz-go"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Backend Services",
+      "cards": [
+        {
+          "name": "User Service",
+          "kind": "java",
+          "lines": [
+            "Java · Quarkus",
+            "RESTEasy · OIDC",
+            "MongoDB Panache",
+            "SmallRye Kafka"
+          ]
+        },
+        {
+          "name": "Landscape Service",
+          "kind": "java",
+          "lines": [
+            "Java · Quarkus",
+            "Quarkus REST · gRPC",
+            "Neo4j OGM",
+            "SmallRye Kafka"
+          ]
+        },
+        {
+          "name": "Code Analyzer",
+          "kind": "java",
+          "lines": [
+            "Java · Quarkus",
+            "Quarkus REST · gRPC",
+            "ANTLR · JavaParser",
+            "JGit"
+          ]
+        },
+        {
+          "name": "Telemetry Service",
+          "kind": "go",
+          "lines": [
+            "Go · net/http",
+            "clickhouse-go"
+          ]
+        },
+        {
+          "name": "Collaboration Service",
+          "kind": "ts",
+          "lines": [
+            "TypeScript · Node.js",
+            "Colyseus · Express"
+          ]
+        },
+        {
+          "name": "AI Chat Service",
+          "kind": "ts",
+          "lines": [
+            "TypeScript · Node.js",
+            "Express",
+            "CopilotKit Runtime"
+          ]
+        },
+        {
+          "name": "VS Code Backend",
+          "kind": "ts",
+          "lines": [
+            "TypeScript · Node.js",
+            "Express · Socket.IO"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Messaging and Data Storage",
+      "cards": [
+        {
+          "name": "Messaging",
+          "kind": "third",
+          "lines": [
+            "Apache Kafka",
+            "KRaft mode · GraalVM native image",
+            "Topics: telemetry.entities, tokens.events"
+          ]
+        },
+        {
+          "name": "Telemetry Database",
+          "kind": "third",
+          "lines": [
+            "ClickHouse",
+            "Traces, metrics, logs"
+          ]
+        },
+        {
+          "name": "Landscape Database",
+          "kind": "third",
+          "lines": [
+            "Neo4j",
+            "Landscape structure graph",
+            "Cypher · APOC"
+          ]
+        },
+        {
+          "name": "User Database",
+          "kind": "third",
+          "lines": [
+            "MongoDB",
+            "Landscape tokens, users, snapshots"
+          ]
+        }
+      ]
+    }
+  ]
+}
