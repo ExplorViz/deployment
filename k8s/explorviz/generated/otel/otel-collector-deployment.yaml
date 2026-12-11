@@ -84,7 +84,7 @@ data:
             endpoint: :4318
 
     processors:
-      explorviz_parsing:
+      explorviz_entity:
         validate_tokens: false
       attributes/add_default_landscape_token:
         actions:
@@ -124,7 +124,7 @@ data:
             - otlp
           processors:
             - attributes/add_default_landscape_token
-            - explorviz_parsing
+            - explorviz_entity
           exporters:
             - explorviz
             - clickhouse
@@ -135,7 +135,7 @@ data:
             - otlp
           processors:
             - attributes/add_default_landscape_token
-            - explorviz_parsing
+            - explorviz_entity
           exporters:
             - explorviz
             - clickhouse
@@ -146,7 +146,7 @@ data:
             - otlp
           processors:
             - attributes/add_default_landscape_token
-            - explorviz_parsing
+            - explorviz_entity
           exporters:
             - explorviz
             - clickhouse

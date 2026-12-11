@@ -8,7 +8,7 @@ receivers:
       - "/etc/otel/*.json"
 
 processors:
-  explorviz_parsing:
+  explorviz_entity:
     validate_tokens: false
   attributes/add_default_landscape_token:
     actions:
@@ -37,7 +37,7 @@ service:
   pipelines:
     traces:
       receivers: [otlp, otlpjsonfile]
-      processors: [explorviz_parsing]
+      processors: [explorviz_entity]
       exporters:
         - explorviz
         - clickhouse
