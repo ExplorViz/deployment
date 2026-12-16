@@ -18,10 +18,12 @@ services:
   otel-collector:
     image: explorviz/otel-collector
     hostname: ${COLLECTOR_HOSTNAME}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     profiles: ["otel"]
-    command: ["--config=/etc/otel-collector-config.yaml"]
-    # command: ["--config=/etc/otel-collector-record-config.yaml"]
-    # command: ["--config=/etc/otel-collector-replay-config.yaml"]
+    command:
+      - "--config=/etc/otel-collector-config.yaml"
+      - "--config=/etc/otel-collector-extra-config.yaml"
     restart: on-failure
     depends_on:
       init-kafka:
@@ -32,8 +34,7 @@ services:
         condition: service_healthy
     volumes:
       - ./compose/configurations/otel-collector/otel-collector-config.yaml:/etc/otel-collector-config.yaml
-      # - ./configurations/otel-collector/otel-collector-record-config.yaml:/etc/otel-collector-record-config.yaml
-      # - ./configurations/otel-collector/otel-collector-replay-config.yaml:/etc/otel-collector-replay-config.yaml
+      - ${OTEL_COLLECTOR_EXTRA_CONFIG:-./compose/configurations/otel-collector/otel-collector-config.yaml}:/etc/otel-collector-extra-config.yaml
       # - ./recorded-telemetry:/etc/otel
     ports:
       - ${OTEL_COLLECTOR_PORT}:4317
@@ -59,6 +60,7 @@ services:
     environment:
       - EXPLORVIZ_DB_ADDR=${CLICKHOUSE_HOSTNAME}:${CLICKHOUSE_NATIVE_PORT_INTERNAL}
       - EXPLORVIZ_PORT=${TELEMETRY_PORT_INTERNAL}
+      - OTEL_SERVICE_NAME=telemetry-service
 
   user-service:
     hostname: ${USER_HOSTNAME}
@@ -93,7 +95,7 @@ services:
       - QUARKUS_OIDC_JWKS_PATH=/protocol/openid-connect/certs
       - QUARKUS_OIDC_CLIENT_ID=${USER_SERVICE_KC_CLIENT}
       - OTEL_SDK_DISABLED=${OTEL_SDK_DISABLED:-true}
-      - OTEL_ENDPOINT=http://${COLLECTOR_HOSTNAME}:${OTEL_COLLECTOR_PORT}
+      - OTEL_ENDPOINT=${OTEL_ENDPOINT_GRPC}
 
   landscape-service:
     hostname: ${LANDSCAPE_HOSTNAME}
@@ -116,7 +118,7 @@ services:
     environment:
       - QUARKUS_HTTP_CORS_ENABLED=false
       - OTEL_SDK_DISABLED=${OTEL_SDK_DISABLED:-true}
-      - OTEL_ENDPOINT=http://${COLLECTOR_HOSTNAME}:${OTEL_COLLECTOR_PORT}
+      - OTEL_ENDPOINT=${OTEL_ENDPOINT_GRPC}
 
   code-analyzer:
     hostname: ${CODE_ANALYZER_HOSTNAME}
@@ -136,7 +138,7 @@ services:
       - EXPLORVIZ_LOG_LVL=DEBUG
       - QUARKUS_HTTP_CORS_ENABLED=false
       - OTEL_SDK_DISABLED=${OTEL_SDK_DISABLED:-true}
-      - OTEL_ENDPOINT=http://${COLLECTOR_HOSTNAME}:${OTEL_COLLECTOR_PORT}
+      - OTEL_ENDPOINT=${OTEL_ENDPOINT_GRPC}
 
   chatbot-service:
     hostname: ${COPILOT_HOSTNAME}

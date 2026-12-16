@@ -3,9 +3,16 @@ receivers:
     protocols:
       grpc:
         endpoint: :4317
-      # Browsers can only export over HTTP
       http:
         endpoint: :4318
+        cors:
+          allowed_origins:
+            - http://localhost:4200
+            - http://localhost:8080
+            - http://localhost:18080
+            - http://localhost:28080
+          allowed_headers: ["*"]
+          max_age: 7200
 
 processors:
   explorviz_entity:
@@ -18,6 +25,11 @@ processors:
       - key: explorviz.token.secret
         value: "mytokensecret"
         action: insert
+  transform/add_missing_scope_from_attr:
+    error_mode: ignore
+    trace_statements:
+      - set(scope.name, resource.attributes["otel.scope.name"])
+        where scope.name == "" and resource.attributes["otel.scope.name"] != nil
 
 exporters:
   explorviz:
@@ -48,6 +60,7 @@ service:
         - otlp
       processors:
         - attributes/add_default_landscape_token
+        - transform/add_missing_scope_from_attr
         - explorviz_entity
       exporters:
         - explorviz
@@ -59,6 +72,7 @@ service:
         - otlp
       processors:
         - attributes/add_default_landscape_token
+        - transform/add_missing_scope_from_attr
         - explorviz_entity
       exporters:
         - explorviz
@@ -70,6 +84,7 @@ service:
         - otlp
       processors:
         - attributes/add_default_landscape_token
+        - transform/add_missing_scope_from_attr
         - explorviz_entity
       exporters:
         - explorviz
